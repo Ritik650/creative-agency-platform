@@ -123,6 +123,8 @@ CI runs all of these on every push, plus lint, type-checks, a migration up/down/
 | Database | Neon (free Postgres) | `DATABASE_URL` on Render |
 | Scheduled jobs | GitHub Actions | [`.github/workflows/jobs-cron.yml`](.github/workflows/jobs-cron.yml), secrets `API_URL` and `CRON_SECRET` |
 
+Step-by-step: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Known limitations
 
 - The login rate limiter is in memory, which is right for the single free API instance but would need Redis or the database with several instances.
