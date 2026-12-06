@@ -1,0 +1,57 @@
+# Full stack for local use: docker compose up --build
+# Frontend http://localhost:3000 · API http://localhost:8000/docs
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app_admin
+      POSTGRES_PASSWORD: local-dev-password
+      POSTGRES_DB: app_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_admin -d app_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment: &api-env
+      DATABASE_URL: postgresql://app_admin:local-dev-password@db:5432/app_db
+      APP_ENV: development
+      CORS_ORIGINS: http://localhost:3000
+      CRON_SECRET: local-cron-secret
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.jobs.worker"]
+    environment:
+      <<: *api-env
+      SEED_ON_STARTUP: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
