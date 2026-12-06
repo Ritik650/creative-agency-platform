@@ -6,8 +6,11 @@ It is called automatically on application startup.
 
 import logging
 from datetime import date, datetime
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+from app.auth.passwords import hash_password
 
 logger = logging.getLogger(__name__)
 
@@ -3280,7 +3283,7 @@ def seed_users(session: Session) -> None:
             {
                 "id": user[0],
                 "email": user[1],
-                "password": user[2],
+                "password": hash_password(user[2]),
                 "name": user[3],
                 "role": user[4],
                 "weekly_capacity": user[5],

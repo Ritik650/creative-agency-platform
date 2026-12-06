@@ -5,21 +5,46 @@ This module provides fixtures that ensure database state is rolled back
 after each test, preventing test pollution.
 """
 
+import os
 from typing import Generator
+
+# Test settings must be in place before the app (and its settings) are imported.
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing for 1,000+ logins
+os.environ.setdefault("LOGIN_RATE_LIMIT_PER_MINUTE", "0")  # limiter tested on its own
+os.environ.setdefault("LLM_PROVIDER", "fake")  # never call a real LLM in tests
+os.environ.setdefault("CRON_SECRET", "test-cron-secret")
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from app.main import app
+
 from app.db.database import SessionLocal, engine
 from app.db.seed import (
-    BUDGET_REQUESTS_DATA,
     BUDGET_LINE_ITEMS_DATA,
+    BUDGET_REQUESTS_DATA,
     EXPENSES_DATA,
     parse_date,
     parse_datetime,
 )
+from app.main import app
+
+
+@pytest.fixture(scope="session", autouse=True)
+def seeded_database() -> None:
+    """
+    Seed the demo data once per test run.
+
+    Previously the data only appeared when a test happened to start the app's
+    lifespan first, so tests that used a module-level TestClient failed on a
+    fresh database. Seeding here makes the suite independent of test order.
+    The schema itself comes from `alembic upgrade head`.
+    """
+    from app.db.seed import seed_database
+
+    with SessionLocal() as session:
+        seed_database(session)
 
 
 @pytest.fixture(scope="function")

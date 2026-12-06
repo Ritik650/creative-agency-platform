@@ -9,13 +9,19 @@ This module provides endpoints for user authentication:
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
 from app.auth.jwt import create_access_token
+from app.auth.passwords import MAX_PASSWORD_BYTES, hash_password, verify_password
+from app.auth.rate_limit import SlidingWindowLimiter
+from app.db.config import settings
 from app.db.dependencies import get_db
+
+# Per client IP + email; protects the login form from password guessing.
+login_limiter = SlidingWindowLimiter(limit=settings.LOGIN_RATE_LIMIT_PER_MINUTE, window_seconds=60)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -86,12 +92,13 @@ class MessageResponse(BaseModel):
 def login(
     request: LoginRequest,
     response: Response,
+    http_request: Request,
     db: Annotated[Session, Depends(get_db)],
 ) -> LoginResponse:
     """
     Login endpoint that accepts email and password.
     
-    Validates credentials against the database (plain text comparison).
+    Validates credentials against the bcrypt hash stored in the database.
     Sets an httpOnly cookie with the JWT token on success.
     
     Args:
@@ -105,6 +112,13 @@ def login(
     Raises:
         HTTPException: 401 Unauthorized if credentials are invalid.
     """
+    client_ip = http_request.client.host if http_request.client else "unknown"
+    if not login_limiter.allow(f"{client_ip}:{request.email.lower()}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many login attempts. Try again in a minute.",
+        )
+
     # Query user by email using raw SQL
     from sqlalchemy import text
     result = db.execute(
@@ -122,8 +136,7 @@ def login(
     # Unpack row - order: id, email, password, name, role
     user_id, email, password, name, role = row
     
-    # Plain text password comparison (no hashing)
-    if password != request.password:
+    if not verify_password(request.password, password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -138,7 +151,7 @@ def login(
         key="access_token",
         value=access_token,
         httponly=True,
-        secure=False,  # Set to True in production with HTTPS
+        secure=settings.cookie_secure,
         samesite="lax",
         max_age=24 * 60 * 60,  # 24 hours in seconds
     )
@@ -313,6 +326,11 @@ def change_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="New password must be at least 6 characters",
         )
+    if len(request.new_password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be at most 72 bytes",
+        )
 
     result = db.execute(
         text("SELECT password FROM users WHERE id = :user_id"),
@@ -320,7 +338,7 @@ def change_password(
     )
     row = result.fetchone()
 
-    if row is None or row[0] != request.current_password:
+    if row is None or not verify_password(request.current_password, row[0]):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current password is incorrect",
@@ -328,7 +346,7 @@ def change_password(
 
     db.execute(
         text("UPDATE users SET password = :new_password WHERE id = :user_id"),
-        {"new_password": request.new_password, "user_id": current_user["user_id"]},
+        {"new_password": hash_password(request.new_password), "user_id": current_user["user_id"]},
     )
     db.commit()
 

@@ -5,14 +5,15 @@ This module provides functions for creating and validating JWT tokens
 used for user authentication in the API.
 """
 
-import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from jose import JWTError, jwt
 
-# Configuration
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-secret-key")
+from app.db.config import settings
+
+# Configuration (the secret comes from settings; production refuses the dev default)
+JWT_SECRET_KEY = settings.JWT_SECRET_KEY
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 

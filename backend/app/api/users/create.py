@@ -8,11 +8,12 @@ Only agency_owner and ops_admin can access this endpoint.
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, field_validator, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
+from app.auth.passwords import MAX_PASSWORD_BYTES, hash_password
 from app.db.dependencies import get_db
 
 router = APIRouter(tags=["users"])
@@ -48,6 +49,8 @@ class CreateUserRequest(BaseModel):
     def password_not_empty(cls, v: str) -> str:
         if not v or len(v) < 4:
             raise ValueError("password must be at least 4 characters")
+        if len(v.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValueError("password must be at most 72 bytes")
         return v
 
     @field_validator("weekly_capacity")
@@ -140,7 +143,7 @@ def create_user(
         {
             "id": new_id,
             "email": payload.email,
-            "password": payload.password,
+            "password": hash_password(payload.password),
             "name": payload.name,
             "role": payload.role,
             "weekly_capacity": payload.weekly_capacity,
