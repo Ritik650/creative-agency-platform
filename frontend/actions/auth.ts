@@ -5,13 +5,9 @@
  * Handles login, logout, and getting current user info.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { redirect } from "next/navigation";
 import { setAuthCookie, clearAuthCookie, getAuthToken } from "@/lib/auth-cookies";
-
-/**
- * Base URL for the backend API.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
  * User information returned from the API.

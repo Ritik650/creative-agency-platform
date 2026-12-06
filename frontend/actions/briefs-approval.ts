@@ -5,13 +5,9 @@
  * Handles submitting, approving, rejecting, and requesting revisions for briefs.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "@/lib/auth-cookies";
 import { getProjectBriefAction } from "./projects";
-
-/**
- * Base URL for the backend API.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 // =========================
 // Types

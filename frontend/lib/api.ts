@@ -3,13 +3,8 @@
  * Provides a fetch wrapper that handles authentication via cookies.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "./auth-cookies";
-
-/**
- * Base URL for the backend API.
- * Can be configured via NEXT_PUBLIC_API_URL environment variable.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
  * Custom error class for API errors.

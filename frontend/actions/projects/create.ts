@@ -5,12 +5,8 @@
  * Handles fetching data and creating projects using the backend API.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "@/lib/auth-cookies";
-
-/**
- * Base URL for the backend API.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
  * Client interface matching backend response.

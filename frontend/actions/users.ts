@@ -5,12 +5,8 @@
  * Handles fetching and updating user information.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "@/lib/auth-cookies";
-
-/**
- * Base URL for the backend API.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
  * User information returned from the API.

@@ -5,9 +5,10 @@
  * Handles fetching milestone data from the backend API.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "@/lib/auth-cookies";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 
 export type MilestoneStatus = "pending" | "in_progress" | "completed" | "overdue";
 

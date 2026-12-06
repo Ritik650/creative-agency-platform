@@ -5,12 +5,8 @@
  * Handles fetching notification data from the backend API.
  */
 
+import { API_BASE_URL } from "@/lib/api-base";
 import { getAuthToken } from "@/lib/auth-cookies";
-
-/**
- * Base URL for the backend API.
- */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 /**
  * Unread count response from the API.
