@@ -12,13 +12,16 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
 from app.api import api_router
-from app.db.database import check_database_connection, close_database_connection, SessionLocal
+from app.db.config import settings
+from app.db.database import SessionLocal, check_database_connection, close_database_connection
 from app.db.seed import seed_database
+from app.jobs.worker import InProcessWorker
 
 # Configure logging
 logging.basicConfig(
@@ -58,16 +61,25 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if check_database_connection():
         logger.info("Database connection verified")
         
-        # Seed database if tables are empty
-        with SessionLocal() as session:
-            seed_database(session)
+        # Seed demo data if tables are empty
+        if settings.SEED_ON_STARTUP:
+            with SessionLocal() as session:
+                seed_database(session)
     else:
         logger.warning("Database connection failed - some features may not work")
-    
+
+    # On hosts without a separate worker service (e.g. a free web instance),
+    # the job worker can run as a background thread inside the API process.
+    worker = InProcessWorker() if settings.RUN_WORKER_IN_PROCESS else None
+    if worker:
+        worker.start()
+
     yield
-    
+
     # Shutdown
     logger.info("Shutting down application...")
+    if worker:
+        worker.stop()
     close_database_connection()
     logger.info("Application shutdown complete")
 
@@ -103,14 +115,23 @@ def create_app() -> FastAPI:
     # Configure for frontend origin to allow credentials (cookies)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:3000",  # Frontend development server
-            # Add production frontend URL here when deployed
-        ],
+        allow_origins=settings.cors_origins,  # from CORS_ORIGINS
         allow_credentials=True,  # Required for cookies
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-Cron-Secret"],
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if settings.is_production:
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+        return response
     
     # Include API routers
     app.include_router(api_router)
