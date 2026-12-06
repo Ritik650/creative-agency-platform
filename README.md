@@ -6,7 +6,9 @@ A full-stack project management platform for creative marketing agencies: projec
 
 It started as a team project in the IIT Madras BS Software Engineering course (Jan 2026 term). After the course I added database migrations, password hashing and other security fixes, an AI brief assistant, background jobs, Docker, more tests, CI/CD and a live deployment.
 
-**Live demo:** _being set up_ · **API docs:** _being set up_
+**Live demo:** [creative-agency-platform-ebon.vercel.app](https://creative-agency-platform-ebon.vercel.app) · **API docs:** [agency-platform-api-xed1.onrender.com/docs](https://agency-platform-api-xed1.onrender.com/docs)
+
+To try the AI brief assistant, sign in as a project manager (Quick Login → Priya Nair), open the FitPulse App Launch project and create its brief.
 
 Demo accounts (all use password `123456`; the demo data is shared and may be reset):
 
