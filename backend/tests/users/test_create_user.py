@@ -20,8 +20,8 @@ from string import ascii_lowercase
 
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.auth.jwt import create_access_token
+from app.main import app
 
 client = TestClient(app)
 
@@ -438,6 +438,7 @@ class TestCreateUserIdGeneration:
 def teardown_module():
     """Delete all users created during this test module."""
     from sqlalchemy import text
+
     from app.db.database import SessionLocal
 
     if not _CREATED_USER_IDS:

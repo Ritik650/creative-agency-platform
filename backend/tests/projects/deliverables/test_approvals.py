@@ -12,8 +12,8 @@ Tests cover:
 - Dual approval triggers current_version update
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

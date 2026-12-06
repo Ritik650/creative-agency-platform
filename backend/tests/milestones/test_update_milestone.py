@@ -10,7 +10,6 @@ Tests cover:
 - Response structure (200)
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

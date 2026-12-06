@@ -6,26 +6,27 @@ It aggregates all endpoints within the projects module.
 """
 
 from fastapi import APIRouter
-from app.api.projects.user_projects import router as user_projects_router
-from app.api.projects.project_detail import router as project_detail_router
-from app.api.projects.project_tasks import router as project_tasks_router
-from app.api.projects.update import router as update_router
-from app.api.projects.team_capacity import router as team_capacity_router
-from app.api.projects.project_milestones import router as project_milestones_router
-from app.api.projects.project_timesheets import router as project_timesheets_router
-from app.api.projects.project_deliverables import router as project_deliverables_router
-from app.api.projects.project_activity import router as project_activity_router
-from app.api.projects.project_expenses import router as project_expenses_router
-from app.api.projects.project_budgets import router as project_budgets_router
-from app.api.projects.project_briefs import router as project_briefs_router
+
+from app.api.projects.assignable_users import router as assignable_users_router
 from app.api.projects.briefs import router as briefs_router
+from app.api.projects.create.create import router as create_router
+from app.api.projects.create.list import router as list_router
+from app.api.projects.deliverables import router as deliverables_detail_router
+from app.api.projects.project_activity import router as project_activity_router
+from app.api.projects.project_briefs import router as project_briefs_router
+from app.api.projects.project_budgets import router as project_budgets_router
 from app.api.projects.project_create_deliverable import (
     router as project_create_deliverable_router,
 )
-from app.api.projects.deliverables import router as deliverables_detail_router
-from app.api.projects.create.create import router as create_router
-from app.api.projects.create.list import router as list_router
-from app.api.projects.assignable_users import router as assignable_users_router
+from app.api.projects.project_deliverables import router as project_deliverables_router
+from app.api.projects.project_detail import router as project_detail_router
+from app.api.projects.project_expenses import router as project_expenses_router
+from app.api.projects.project_milestones import router as project_milestones_router
+from app.api.projects.project_tasks import router as project_tasks_router
+from app.api.projects.project_timesheets import router as project_timesheets_router
+from app.api.projects.team_capacity import router as team_capacity_router
+from app.api.projects.update import router as update_router
+from app.api.projects.user_projects import router as user_projects_router
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 

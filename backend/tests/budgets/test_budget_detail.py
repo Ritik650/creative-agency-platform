@@ -8,7 +8,6 @@ Tests cover:
 - Response includes line items
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

@@ -4,10 +4,10 @@ Tests for the update user API endpoint.
 This module tests the PATCH /api/users/{user_id} endpoint.
 """
 
-import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+
 from app.auth.jwt import create_access_token
+from app.main import app
 
 client = TestClient(app)
 

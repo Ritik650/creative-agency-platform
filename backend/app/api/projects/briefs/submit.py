@@ -4,8 +4,8 @@ Submit brief for approval endpoint.
 POST /api/projects/{project_id}/briefs/{brief_id}/submit — Submit a brief for client approval
 """
 
-from typing import Annotated
 from datetime import datetime, timezone
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict

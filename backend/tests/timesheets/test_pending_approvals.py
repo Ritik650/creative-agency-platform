@@ -7,7 +7,6 @@ Tests cover:
 - Response structure
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

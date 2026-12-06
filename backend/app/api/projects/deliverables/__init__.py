@@ -12,10 +12,10 @@ Provides endpoints for:
 
 from fastapi import APIRouter
 
-from app.api.projects.deliverables.detail import router as detail_router
-from app.api.projects.deliverables.versions import router as versions_router
 from app.api.projects.deliverables.approvals import router as approvals_router
 from app.api.projects.deliverables.comments import router as comments_router
+from app.api.projects.deliverables.detail import router as detail_router
+from app.api.projects.deliverables.versions import router as versions_router
 
 router = APIRouter()
 

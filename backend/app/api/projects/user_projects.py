@@ -5,9 +5,9 @@ This module provides the endpoint for getting projects accessible to the
 authenticated user with role-based access control.
 """
 
-from typing import Annotated, Optional
 from datetime import date
 from enum import Enum
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel

@@ -9,8 +9,8 @@ Tests cover:
 All endpoints test authentication and role-based access control.
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

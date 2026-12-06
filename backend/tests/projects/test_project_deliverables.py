@@ -10,8 +10,8 @@ Tests cover:
 - Resolved user names (assignedToName, approvedByName)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

@@ -1,13 +1,11 @@
-import os
-import sys
-import json
-import inspect
-import pytest
 import ast
-import traceback
+import inspect
+import json
 from pathlib import Path
+from typing import Any, Dict, List
+
+import pytest
 from fastapi.testclient import TestClient
-from typing import Dict, Any, List
 
 # Target folder for reports
 REPORTS_DIR = Path("test_reports")
@@ -269,10 +267,9 @@ TestClient.request = patched_request
 
 
 def create_premium_snippet(source_code, output_path):
-    import PIL.Image as Image
     from pygments import highlight
-    from pygments.lexers import PythonLexer
     from pygments.formatters import ImageFormatter
+    from pygments.lexers import PythonLexer
     from pygments.styles import get_style_by_name
 
     # Using 'native' as requested by user

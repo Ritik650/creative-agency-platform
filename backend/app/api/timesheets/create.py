@@ -5,7 +5,7 @@ POST /api/timesheets — Create a new timesheet entry for a project.
 """
 
 import uuid
-from typing import Annotated, Optional
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel

@@ -4,11 +4,11 @@ Update brief endpoint.
 PUT /api/projects/{project_id}/briefs/{brief_id} — Update a brief version
 """
 
-from typing import Annotated, Optional
 from datetime import datetime, timezone
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from sqlalchemy import text
 from sqlalchemy.orm import Session

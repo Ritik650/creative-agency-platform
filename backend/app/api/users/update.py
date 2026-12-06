@@ -5,7 +5,7 @@ This module provides an endpoint for updating user information.
 Only agency_owner and ops_admin can access this endpoint.
 """
 
-from typing import Annotated, Optional, List, Any
+from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, field_validator

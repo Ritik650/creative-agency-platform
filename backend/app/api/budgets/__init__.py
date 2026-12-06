@@ -10,10 +10,10 @@ Provides endpoints for managing budget requests:
 
 from fastapi import APIRouter
 
-from app.api.budgets.list import router as list_router
-from app.api.budgets.detail import router as detail_router
-from app.api.budgets.create import router as create_router
 from app.api.budgets.approve import router as approve_router
+from app.api.budgets.create import router as create_router
+from app.api.budgets.detail import router as detail_router
+from app.api.budgets.list import router as list_router
 from app.api.budgets.reject import router as reject_router
 
 router = APIRouter(prefix="/budgets", tags=["budgets"])

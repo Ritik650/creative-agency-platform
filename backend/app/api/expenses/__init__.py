@@ -10,8 +10,8 @@ Provides endpoints for managing expenses:
 from fastapi import APIRouter
 
 from app.api.expenses.create import router as create_router
-from app.api.expenses.verify import router as verify_router
 from app.api.expenses.dispute import router as dispute_router
+from app.api.expenses.verify import router as verify_router
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
 

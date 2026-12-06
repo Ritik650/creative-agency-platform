@@ -4,8 +4,8 @@ User Timesheets API endpoint.
 GET /api/timesheets/user — Get all timesheet entries for the current user.
 """
 
-from typing import Annotated, Optional
 from enum import Enum
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel

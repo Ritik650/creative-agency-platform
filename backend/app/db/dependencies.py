@@ -7,7 +7,7 @@ that can be used in FastAPI route handlers.
 
 from typing import Generator
 
-from fastapi import Depends, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 

@@ -4,11 +4,11 @@ Create brief endpoint.
 POST /api/projects/{project_id}/briefs — Create a new brief for a project
 """
 
-from typing import Annotated
 from datetime import datetime, timezone
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from sqlalchemy import text
 from sqlalchemy.orm import Session

@@ -9,7 +9,6 @@ Tests cover:
 - Edge cases (non-existent project, no data)
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

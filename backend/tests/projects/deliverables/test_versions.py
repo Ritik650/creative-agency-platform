@@ -11,8 +11,8 @@ Tests cover:
 - Team member can only upload to own deliverables
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

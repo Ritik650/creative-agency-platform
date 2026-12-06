@@ -11,7 +11,8 @@ This module provides:
 import logging
 from typing import Generator
 
-from sqlalchemy import text, create_engine as sqlalchemy_create_engine, Engine
+from sqlalchemy import Engine, text
+from sqlalchemy import create_engine as sqlalchemy_create_engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 

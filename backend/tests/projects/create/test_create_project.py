@@ -9,8 +9,8 @@ Tests cover:
 - Error handling (client not found, PM not found, duplicate, etc.)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

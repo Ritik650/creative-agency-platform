@@ -10,8 +10,8 @@ Tests cover:
 - Response structure (200)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

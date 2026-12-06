@@ -5,7 +5,7 @@ This module provides dependency functions for authentication and authorization
 that can be used in FastAPI route handlers.
 """
 
-from typing import Annotated, Any, Callable
+from typing import Annotated, Callable
 
 from fastapi import Cookie, Depends, HTTPException, status
 

@@ -8,8 +8,8 @@ Tests cover:
 - Correct calculation of total assigned hours across all projects
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

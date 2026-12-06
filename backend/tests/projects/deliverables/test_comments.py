@@ -14,8 +14,8 @@ Tests cover:
 - Validation (empty content returns 422)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

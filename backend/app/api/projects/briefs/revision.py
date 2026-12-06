@@ -4,8 +4,8 @@ Request revision endpoint.
 POST /api/projects/{project_id}/briefs/{brief_id}/request-revision — Request revision on a brief
 """
 
-from typing import Annotated
 from datetime import datetime, timezone
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict

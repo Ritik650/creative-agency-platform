@@ -12,12 +12,11 @@ Tests cover:
 - Verifies deliverable + initial version created in DB
 """
 
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from app.main import app
 from app.db.database import SessionLocal
+from app.main import app
 
 client = TestClient(app)
 

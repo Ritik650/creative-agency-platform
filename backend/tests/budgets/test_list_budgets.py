@@ -9,7 +9,6 @@ Tests cover:
 - Seed data verification
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

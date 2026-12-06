@@ -6,9 +6,10 @@ It aggregates all endpoints within the users module.
 """
 
 from fastapi import APIRouter
+
 from app.api.users.create import router as create_router
-from app.api.users.userdetails import router as userdetails_router
 from app.api.users.update import router as update_router
+from app.api.users.userdetails import router as userdetails_router
 
 router = APIRouter(prefix="/users", tags=["users"])
 

@@ -8,6 +8,7 @@ after every test so the database stays clean between runs.
 
 import pytest
 from sqlalchemy import text
+
 from app.db.database import SessionLocal
 
 # Titles used exclusively by the test suite — never present in seed data.

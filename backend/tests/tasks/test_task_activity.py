@@ -10,8 +10,8 @@ Tests cover:
 - Seed data verification (activities with taskId in metadata)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)

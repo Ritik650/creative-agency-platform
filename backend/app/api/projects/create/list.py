@@ -4,10 +4,10 @@ Provides endpoints to list clients, project managers, and team members for proje
 """
 from typing import Annotated, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
 
 from app.auth.dependencies import get_current_user
 from app.db.dependencies import get_db

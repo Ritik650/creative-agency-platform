@@ -53,7 +53,6 @@ def get_pending_approvals(
     current_user: Annotated[dict, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ) -> PendingApprovalsResponse:
-    from fastapi import HTTPException
 
     role = current_user["role"]
     user_id = current_user["user_id"]

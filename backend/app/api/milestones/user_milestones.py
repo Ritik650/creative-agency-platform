@@ -4,8 +4,8 @@ User Milestones API endpoint.
 GET /api/milestones - Get all milestones accessible to the current user.
 """
 
-from typing import Annotated, Optional
 from enum import Enum
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel

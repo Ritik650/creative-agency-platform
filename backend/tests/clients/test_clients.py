@@ -1,7 +1,8 @@
-import pytest
-from fastapi.testclient import TestClient
-from app.main import app
 from random import choice
+
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 

@@ -5,8 +5,8 @@ Retrieve a list of tasks based on the user's role and access level.
 Supports filtering by project, milestone, status, assignee, and more.
 """
 
-from typing import Annotated, Optional
 from enum import Enum
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel

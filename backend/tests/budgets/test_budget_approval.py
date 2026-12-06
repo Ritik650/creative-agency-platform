@@ -18,7 +18,6 @@ Budget IDs used:
 Strategy: Use bud_006 for agency approval tests, bud_004 for client/reject tests
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 

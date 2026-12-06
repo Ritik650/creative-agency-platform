@@ -2,13 +2,13 @@
 Client API endpoints.
 """
 
-from typing import Annotated, Optional
 from datetime import date
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, EmailStr
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, EmailStr
 
 from app.auth.dependencies import get_current_user
 from app.db.dependencies import get_db

@@ -10,8 +10,8 @@ Tests cover:
 - Response structure (201 with task fields)
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)
