@@ -27,6 +27,8 @@ API on Render (Docker), frontend on Vercel, database on Neon, scheduled jobs fro
 3. Environment variable `API_URL` = the Render URL from step 2 (no trailing slash).
 4. Deploy, then sign in with a demo account (`pm@agency.com` / `123456`).
 
+`frontend/vercel.json` runs the Next.js server functions in Singapore (`sin1`), next to the Render API. Every page loads its data through those functions, so with Vercel's default region (Washington, `iad1`) each request crossed the world twice; change the region if you host the API somewhere else.
+
 ## 4. Finish
 
 - Render → service → Environment: set `CORS_ORIGINS` to the Vercel URL. (All browser traffic goes through the Next.js server, so this is a safeguard rather than a requirement.)
