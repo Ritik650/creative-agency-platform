@@ -72,7 +72,7 @@ def check_database_connection() -> bool:
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        logger.info("Database connection established successfully")
+        logger.debug("Database connection established successfully")  # runs on every /health check
         return True
     except SQLAlchemyError as e:
         logger.error(f"Failed to connect to database: {e}")

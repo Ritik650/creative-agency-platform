@@ -68,7 +68,8 @@ Added after the course:
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Login attempts per IP + email per minute; `0` turns it off. |
 | `SEED_ON_STARTUP` | `true` | Load the demo data when the users table is empty. |
 | `LLM_PROVIDER` | `none` | `gemini`, `openai`, `groq`, `anthropic`, `fake` or `none`. |
-| `LLM_MODEL` | provider default | e.g. `gemini-flash-latest`. |
+| `LLM_MODEL` | provider default | e.g. `gemini-3.5-flash-lite`. |
+| `LLM_FALLBACK_MODEL` | unset | Tried once if the main model is overloaded, rate limited or times out. |
 | `GEMINI_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY` / `ANTHROPIC_API_KEY` | unset | Key for the chosen provider. |
 | `AI_DAILY_LIMIT_PER_USER` | `30` | Brief drafts per user per day. |
 | `CRON_SECRET` | unset | Enables `POST /api/jobs/run` (header `X-Cron-Secret`). |

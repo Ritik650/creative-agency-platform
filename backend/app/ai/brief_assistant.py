@@ -24,7 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.ai.prompts import PROMPT_VERSION, SYSTEM_PROMPT, user_prompt
-from app.ai.providers import LLMError, Provider, strict_schema
+from app.ai.providers import LLMError, Provider, fallback_provider, strict_schema
 from app.ai.schemas import BRIEF_FIELDS, LIST_FIELDS, BriefDraft, BriefDraftResponse
 
 logger = logging.getLogger(__name__)
@@ -136,7 +136,12 @@ def draft_brief(db: Session, provider: Provider, source_text: str, user_id: str)
             )
         except LLMError as exc:
             error = str(exc)
-            break
+            backup = fallback_provider(provider) if exc.retryable else None
+            if backup is None:
+                break
+            # Main model still overloaded or slow after its retry: switch model once.
+            logger.warning("brief draft: %s failed (%s); trying %s", provider.model, exc, backup.model)
+            provider = backup
 
     latency_ms = int((time.monotonic() - start) * 1000)
     _log_call(

@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -36,9 +38,19 @@ DEFAULT_MODELS = {
 
 PROVIDERS = set(DEFAULT_MODELS)
 
+# Overloaded, rate limited or temporarily failing: worth one more try.
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+RETRY_DELAY_SECONDS = 2.0
+
+logger = logging.getLogger(__name__)
+
 
 class LLMError(Exception):
     """The provider failed or returned something unusable."""
+
+    def __init__(self, message: str, *, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.retryable = retryable
 
 
 @dataclass
@@ -99,13 +111,31 @@ class Provider:
         raise NotImplementedError
 
     def _post(self, url: str, headers: dict[str, str], body: dict[str, Any]) -> dict[str, Any]:
+        """POST with one retry (after a short pause) on overload, rate limit or timeout."""
+        for attempt in range(2):
+            try:
+                return self._post_once(url, headers, body)
+            except LLMError as exc:
+                if not exc.retryable or attempt == 1:
+                    raise
+                logger.info("%s: retrying after %s", self.name, exc)
+                time.sleep(RETRY_DELAY_SECONDS)
+        raise LLMError(f"{self.name} request failed")  # pragma: no cover - loop always returns or raises
+
+    def _post_once(self, url: str, headers: dict[str, str], body: dict[str, Any]) -> dict[str, Any]:
         try:
             resp = httpx.post(url, headers=headers, json=body, timeout=self.timeout)
+        except httpx.TimeoutException as exc:
+            raise LLMError(f"{self.name} request timed out", retryable=True) from exc
         except httpx.HTTPError as exc:
-            raise LLMError(f"{self.name} request failed: {exc.__class__.__name__}") from exc
+            raise LLMError(f"{self.name} request failed: {exc.__class__.__name__}", retryable=True) from exc
         if resp.status_code >= 400:
-            # Keep the provider's message but never echo request headers (API keys).
-            raise LLMError(f"{self.name} returned HTTP {resp.status_code}: {resp.text[:300]}")
+            # Keep the provider's message (one line) but never echo request headers (API keys).
+            detail = " ".join(resp.text.split())[:300]
+            raise LLMError(
+                f"{self.name} returned HTTP {resp.status_code}: {detail}",
+                retryable=resp.status_code in RETRYABLE_STATUS,
+            )
         return resp.json()
 
 
@@ -290,6 +320,14 @@ _CLASSES: dict[str, type[Provider]] = {
     "anthropic": AnthropicProvider,
     "fake": FakeProvider,
 }
+
+
+def fallback_provider(primary: Provider) -> Provider | None:
+    """Same provider with LLM_FALLBACK_MODEL, if one is set and differs from the main model."""
+    model = settings.LLM_FALLBACK_MODEL
+    if not model or model == primary.model:
+        return None
+    return type(primary)(model=model)
 
 
 def configured_provider() -> Provider | None:

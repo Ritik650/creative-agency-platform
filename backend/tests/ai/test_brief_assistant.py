@@ -201,3 +201,78 @@ class TestSchemaAndProviders:
         assert providers.configured_provider() is None
         monkeypatch.setattr(settings, "GEMINI_API_KEY", "k")
         assert providers.configured_provider().name == "gemini"
+
+
+class TestRetriesAndFallback:
+    def test_overloaded_provider_is_retried_once(self, monkeypatch):
+        monkeypatch.setattr(settings, "GEMINI_API_KEY", "k")
+        monkeypatch.setattr(providers, "RETRY_DELAY_SECONDS", 0)
+        calls = []
+
+        def fake_post(url, headers, json, timeout):  # noqa: A002 - mirrors httpx.post
+            calls.append(url)
+            if len(calls) == 1:
+                return httpx.Response(503, text='{\n  "error": {"code": 503, "message": "The model is overloaded."}\n}')
+            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"ok": 1}'}]}}]})
+
+        monkeypatch.setattr(providers.httpx, "post", fake_post)
+        assert GeminiProvider().generate_json("s", "u", {}).data == {"ok": 1}
+        assert len(calls) == 2
+
+    def test_bad_request_is_not_retried_and_error_is_one_line(self, monkeypatch):
+        monkeypatch.setattr(settings, "OPENAI_API_KEY", "k")
+        monkeypatch.setattr(providers, "RETRY_DELAY_SECONDS", 0)
+        calls = []
+
+        def fake_post(url, headers, json, timeout):  # noqa: A002
+            calls.append(url)
+            return httpx.Response(401, text='{\n "error": "bad key"\n}')
+
+        monkeypatch.setattr(providers.httpx, "post", fake_post)
+        with pytest.raises(LLMError) as err:
+            providers.OpenAIProvider().generate_json("s", "u", {"type": "object"})
+        assert len(calls) == 1 and not err.value.retryable
+        assert "\n" not in str(err.value) and "bad key" in str(err.value)
+
+    def test_timeouts_are_retryable(self, monkeypatch):
+        monkeypatch.setattr(settings, "GEMINI_API_KEY", "k")
+        monkeypatch.setattr(providers, "RETRY_DELAY_SECONDS", 0)
+
+        def slow(url, headers, json, timeout):  # noqa: A002
+            raise httpx.ReadTimeout("slow")
+
+        monkeypatch.setattr(providers.httpx, "post", slow)
+        with pytest.raises(LLMError) as err:
+            GeminiProvider().generate_json("s", "u", {})
+        assert err.value.retryable and "timed out" in str(err.value)
+
+    def test_fallback_model_used_when_main_model_stays_overloaded(self, db_session, monkeypatch):
+        monkeypatch.setattr(settings, "LLM_FALLBACK_MODEL", "fake-backup")
+        good = FakeProvider().generate_json("", f"<<<CLIENT_MESSAGE\n{EMAIL}\nCLIENT_MESSAGE>>>", {}).data
+        seen = []
+
+        class Overloaded(FakeProvider):
+            def generate_json(self, system, user, schema):
+                seen.append(self.model)
+                if self.model != "fake-backup":
+                    raise LLMError("fake returned HTTP 503: overloaded", retryable=True)
+                return LLMResult(data=good)
+
+        result = draft_brief(db_session, Overloaded(), EMAIL, "usr_003")
+        assert seen == ["fake-heuristic-v1", "fake-backup"]
+        assert result.model == "fake-backup"
+        logged = db_session.execute(text("SELECT model, success FROM llm_calls ORDER BY id DESC LIMIT 1")).fetchone()
+        assert logged == ("fake-backup", True)
+
+    def test_no_fallback_for_non_retryable_errors(self, db_session, monkeypatch):
+        monkeypatch.setattr(settings, "LLM_FALLBACK_MODEL", "fake-backup")
+        seen = []
+
+        class BadKey(FakeProvider):
+            def generate_json(self, system, user, schema):
+                seen.append(self.model)
+                raise LLMError("fake returned HTTP 401: bad key")
+
+        with pytest.raises(LLMError):
+            draft_brief(db_session, BadKey(), EMAIL, "usr_003")
+        assert seen == ["fake-heuristic-v1"]

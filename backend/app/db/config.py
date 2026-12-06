@@ -67,6 +67,8 @@ class Settings(BaseSettings):
     # LLM (AI brief assistant): gemini | openai | anthropic | groq | fake | none
     LLM_PROVIDER: str = "none"
     LLM_MODEL: str | None = None
+    # Tried once when the main model is overloaded, rate limited or times out
+    LLM_FALLBACK_MODEL: str | None = None
     LLM_TIMEOUT_SECONDS: float = 45.0
     GEMINI_API_KEY: str | None = None
     OPENAI_API_KEY: str | None = None
