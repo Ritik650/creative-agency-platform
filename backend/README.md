@@ -56,6 +56,24 @@ copy .env.example .env
 
 Settings are loaded via `pydantic-settings` — see [`app/db/config.py`](app/db/config.py).
 
+Added after the course:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DATABASE_URL` | unset | Full connection URL (Neon, Render). Overrides the `DATABASE_*` parts above. |
+| `APP_ENV` | `development` | `production` turns on secure cookies, HSTS and the secret checks below. |
+| `JWT_SECRET_KEY` | dev value | Required in production, at least 32 characters. |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins. |
+| `BCRYPT_ROUNDS` | `12` | Password hashing cost (tests use 4). |
+| `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Login attempts per IP + email per minute; `0` turns it off. |
+| `SEED_ON_STARTUP` | `true` | Load the demo data when the users table is empty. |
+| `LLM_PROVIDER` | `none` | `gemini`, `openai`, `groq`, `anthropic`, `fake` or `none`. |
+| `LLM_MODEL` | provider default | e.g. `gemini-flash-latest`. |
+| `GEMINI_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY` / `ANTHROPIC_API_KEY` | unset | Key for the chosen provider. |
+| `AI_DAILY_LIMIT_PER_USER` | `30` | Brief drafts per user per day. |
+| `CRON_SECRET` | unset | Enables `POST /api/jobs/run` (header `X-Cron-Secret`). |
+| `RUN_WORKER_IN_PROCESS` | `false` | Run the job worker as a thread inside the API. |
+
 ---
 
 ## Docker Setup (PostgreSQL)
@@ -66,7 +84,13 @@ Settings are loaded via `pydantic-settings` — see [`app/db/config.py`](app/db/
 docker compose up -d
 ```
 
-This pulls the `postgres:17` image, creates a named volume for data persistence, runs [`init.sql`](init.sql) on first start, and exposes PostgreSQL on **host port 5433**.
+This pulls the `postgres:17` image, creates a named volume for data persistence, and exposes PostgreSQL on **host port 5433**. Create the schema with migrations:
+
+```bash
+uv run alembic upgrade head
+```
+
+The API seeds the demo data on first start. A database created by the old `init.sql` already matches the first migration: run `uv run alembic stamp 0001` once, then `uv run alembic upgrade head`.
 
 > Wait a few seconds after starting for PostgreSQL to be ready before running the API server.
 
@@ -98,7 +122,7 @@ docker compose down -v
 docker compose up -d
 ```
 
-The `-v` flag removes the named volume, so `init.sql` runs again on the next `up`. Run these as separate commands — wait for `down` to finish before running `up`.
+The `-v` flag removes the named volume; run `uv run alembic upgrade head` again after the next `up`. Run these as separate commands — wait for `down` to finish before running `up`.
 
 ### Connect via psql
 
@@ -293,7 +317,15 @@ Once the server is running, interactive docs are available at:
 
 ## Database Schema
 
-The application uses the following tables (see [`init.sql`](init.sql) for full DDL):
+The schema is managed with Alembic ([`migrations/`](migrations/)). Revision `0001` is the course schema (formerly `init.sql`, now [`migrations/sql/0001_baseline.sql`](migrations/sql/0001_baseline.sql)); `0002` hashes plain-text passwords; `0003` adds `jobs` and `llm_calls`.
+
+```bash
+uv run alembic upgrade head      # apply
+uv run alembic downgrade -1      # roll back one revision
+uv run alembic revision -m "..." # new revision (plain SQL with op.execute)
+```
+
+Tables:
 
 | Table | Description |
 |-------|-------------|
@@ -315,7 +347,9 @@ The application uses the following tables (see [`init.sql`](init.sql) for full D
 | `comments` | Threaded comments on tasks, projects, and deliverables |
 | `notifications` | User notifications for deadlines, approvals, and alerts |
 | `activity_log` | Audit trail of significant project activities |
-| `schema_version` | Schema migration tracking |
+| `schema_version` | Schema version table from the course schema |
+| `jobs` | Background job queue (added) |
+| `llm_calls` | One row per LLM request: model, latency, tokens, outcome (added) |
 
 ---
 
@@ -354,7 +388,40 @@ uv run pytest --cov=app
 
 ### Test Architecture
 
-Tests use FastAPI's `TestClient` with database transaction rollback after each test to prevent pollution. See [`tests/conftest.py`](tests/conftest.py) for fixture definitions.
+Tests use FastAPI's `TestClient` with database transaction rollback after each test to prevent pollution. See [`tests/conftest.py`](tests/conftest.py) for fixture definitions. The suite seeds the demo data once per run, uses fast bcrypt rounds and the offline `fake` LLM provider, so it never calls a real model.
+
+Run it against a freshly migrated database (CI does this on every push). Some course-era tests use a module-level client whose writes are not rolled back, so a second run on the same database can fail; reset with `docker compose down -v && docker compose up -d && uv run alembic upgrade head`.
+
+### Lint
+
+```bash
+uv run ruff check .
+```
+
+## Background Jobs
+
+A small Postgres-backed queue ([`app/jobs/`](app/jobs/)): jobs are claimed with `SELECT ... FOR UPDATE SKIP LOCKED`, retried with exponential backoff, and requeued if a worker dies mid-run. Daily scans create in-app notifications for milestones due within 3 days, timesheets waiting more than 2 days for approval, and team members whose open work due this week exceeds their weekly capacity. Re-runs never duplicate a notification.
+
+Three ways to run it:
+
+```bash
+uv run python -m app.jobs.worker                     # separate worker process (docker compose "worker")
+RUN_WORKER_IN_PROCESS=true uvicorn app.main:app      # thread inside the API (free hosting)
+curl -X POST $API/api/jobs/run -H "X-Cron-Secret: $CRON_SECRET"   # external cron (GitHub Actions)
+```
+
+`GET /api/jobs/` lists recent jobs for agency owners and ops admins.
+
+## AI Brief Assistant
+
+`POST /api/ai/brief-draft` turns a client email into a draft brief ([`app/ai/`](app/ai/)):
+
+1. The configured provider is asked for JSON matching the `BriefDraft` schema (Gemini response schema, OpenAI strict `json_schema`, Anthropic forced tool, Groq JSON mode).
+2. The reply is validated with Pydantic; an invalid reply gets one corrective retry.
+3. Each filled field needs a supporting quote that actually appears in the email. Quotes that do not are dropped, and fields left without one come back as `unverified_fields` for the user to check.
+4. Every call is logged to `llm_calls` (model, latency, tokens, outcome; never the email text) and counts toward a per-user daily limit.
+
+The draft only pre-fills the brief form; nothing is saved until the user submits it. The prompt treats the email as data, and the output can only contain brief fields.
 
 ---
 
@@ -401,10 +468,10 @@ router.include_router(delete_router)
 |---------|----------|
 | `Connection refused` on port 5433 | Ensure Docker container is running: `docker compose up -d`. Wait a few seconds for PostgreSQL to initialize. |
 | `password authentication failed` | Verify `.env` matches the credentials in `docker-compose.yml` |
-| `relation "users" does not exist` | `init.sql` may not have run. Reset the database: `docker compose down -v` then `docker compose up -d` |
+| `relation "users" does not exist` | Migrations have not run: `uv run alembic upgrade head` |
 | `ModuleNotFoundError` | Ensure the virtual environment is activated and dependencies are installed: `uv sync` |
 | Port 8000 already in use | Kill the existing process or use a different port: `uvicorn app.main:app --port 8001` |
-| Database migration issues | Drop and recreate the database: `docker compose down -v` then `docker compose up -d` |
+| Database migration issues | Check `uv run alembic current`; to start over: `docker compose down -v`, `docker compose up -d`, `uv run alembic upgrade head` |
 | `uv` command not found | Install uv: `pip install uv` or see [uv docs](https://docs.astral.sh/uv/) |
 | Slow test execution | Ensure tests connect to the local Docker database, not a remote one |
 | PowerShell script execution error | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` then retry activation |

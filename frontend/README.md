@@ -139,27 +139,12 @@ npm run start
 
 ## Environment Variables
 
-The frontend reads the following environment variables at build time and runtime:
-
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | Base URL of the backend API |
+| `API_URL` | `http://localhost:8000` | Backend URL, read on the server at runtime (server actions). |
+| `NEXT_PUBLIC_API_URL` | unset | Older name, still honoured if `API_URL` is not set. |
 
-Create a `.env.local` file in the `frontend/` directory to override defaults:
-
-**Linux / macOS**
-```bash
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
-```
-
-**Windows (PowerShell)**
-```powershell
-Set-Content -Path .env.local -Value "NEXT_PUBLIC_API_URL=http://localhost:8000"
-```
-
-Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser; all other variables are server-side only.
-
----
+Create `.env.local` for local overrides. All API calls run in server actions, which forward the httpOnly `access_token` cookie, so the browser never talks to the API domain directly. That is what lets the frontend (Vercel) and API (Render) live on different domains.
 
 ## API Proxy Configuration
 
@@ -172,7 +157,7 @@ All API requests from the frontend are routed through the [`apiFetch`](lib/api.t
 
 ### Changing the Backend URL
 
-1. Set `NEXT_PUBLIC_API_URL` in `.env.local`.
+1. Set `API_URL` in `.env.local`.
 2. Restart the development server for the change to take effect.
 
 ### CORS
@@ -182,6 +167,23 @@ The backend is configured to accept requests from `http://localhost:3000` with c
 ---
 
 ## Testing & Linting
+
+### Unit tests (Vitest)
+
+```bash
+npm test
+```
+
+### End-to-end tests (Playwright)
+
+Needs the API on :8000 (with `LLM_PROVIDER=fake` and a freshly migrated database) and the built frontend on :3000:
+
+```bash
+npm run build && npm run start   # in one terminal
+npx playwright install chromium  # once
+npm run test:e2e
+```
+
 
 ### Lint
 
