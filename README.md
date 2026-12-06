@@ -8,7 +8,7 @@
 
 A full-stack project management platform for creative marketing agencies: projects, milestones, tasks, budgets with dual approval, timesheets, versioned briefs and deliverables, notifications, and role-based access for five roles.
 
-It started as a team project in the IIT Madras BS Software Engineering course (Jan 2026 term). After the course I added database migrations, password hashing and other security fixes, an AI brief assistant, background jobs, Docker, more tests, CI/CD and a live deployment.
+It started as a project in the IIT Madras BS Software Engineering course (Jan 2026 term). After the course I added database migrations, password hashing and other security fixes, an AI brief assistant, background jobs, Docker, more tests, CI/CD and a live deployment.
 
 **Live demo:** [creative-agency-platform-ebon.vercel.app](https://creative-agency-platform-ebon.vercel.app) · **API docs:** [agency-platform-api-xed1.onrender.com/docs](https://agency-platform-api-xed1.onrender.com/docs)
 
@@ -26,18 +26,6 @@ Demo accounts (all use password `123456`; the demo data is shared and may be res
 
 The free API instance sleeps when idle, so the first request after a while can take about a minute.
 
-## Credits
-
-Course team **Isometric**:
-
-| Member | Course role |
-|---|---|
-| Vansh Bordia | Scrum master, product manager |
-| Ritik Yadav | Frontend developer, code reviewer |
-| Manish Jat | Tester, backend developer |
-| Anmol Kansal | Backend developer, tester |
-
-The first commit in this repository is the team's final course code, imported as-is. Every later commit is post-course work by Ritik Yadav.
 
 ## What was added after the course
 
