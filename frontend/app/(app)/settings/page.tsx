@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { listUsersAction, type User } from "@/actions/users";
+import { getProfileAction } from "@/actions/auth";
 import Link from "next/link";
 
 type UserRole =
@@ -34,7 +35,7 @@ function formatRole(role: UserRole): string {
 }
 
 export default function SettingsPage() {
-  const { user, updatePassword } = useAuth();
+  const { user, updatePassword, isLoading } = useAuth();
   const router = useRouter();
 
   // Profile state (read-only)
@@ -59,10 +60,11 @@ export default function SettingsPage() {
 
   // Redirect to sign-in if not authenticated
   useEffect(() => {
-    if (!user) {
+    // Wait for the auth state to load; redirecting earlier bounced signed-in users away.
+    if (!isLoading && !user) {
       router.push("/auth/signin");
     }
-  }, [user, router]);
+  }, [user, isLoading, router]);
 
   // Fetch profile data
   useEffect(() => {
@@ -70,15 +72,8 @@ export default function SettingsPage() {
       if (!user) return;
       setProfileLoading(true);
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth/profile`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-        if (response.ok) {
-          const data = await response.json();
+        const data = await getProfileAction();
+        if (data) {
           setProfile({
             name: data.name,
             email: data.email,

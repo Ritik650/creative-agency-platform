@@ -267,3 +267,34 @@ export async function changePasswordAction(
     };
   }
 }
+
+/**
+ * Full profile of the signed-in user (job title, capacity, avatar).
+ * Runs on the server so the httpOnly cookie is forwarded to the API; the
+ * browser cannot send that cookie to a different API domain itself.
+ */
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  weekly_capacity: number;
+  job_title: string | null;
+  avatar: string | null;
+}
+
+export async function getProfileAction(): Promise<UserProfile | null> {
+  const token = await getAuthToken();
+  if (!token) return null;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/profile`, {
+      method: "GET",
+      headers: { Cookie: `access_token=${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as UserProfile;
+  } catch {
+    return null;
+  }
+}

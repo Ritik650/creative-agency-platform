@@ -477,7 +477,7 @@ export default function NewProjectPage() {
                             value={tagInput.trim().toLowerCase()}
                             onClick={() => addTag(tagInput)}
                           >
-                            Add "{tagInput.trim().toLowerCase()}"
+                            Add &ldquo;{tagInput.trim().toLowerCase()}&rdquo;
                           </ComboboxItem>
                         )}
                       </ComboboxList>

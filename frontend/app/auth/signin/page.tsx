@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginAction, type LoginResult } from "@/actions/auth";
 import { useAuth } from "@/lib/auth";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const users = [
   { id: "usr_001", email: "owner@agency.com", name: "Rajesh Menon", role: "agency_owner" },
@@ -61,6 +62,7 @@ function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState("");
 
   // Get redirect URL from query params
   const redirectUrl = searchParams.get("redirect") || "/";
@@ -78,6 +80,7 @@ function SignInForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsPending(true);
+    setError("");
 
     const formData = new FormData();
     formData.append("email", email);
@@ -94,11 +97,11 @@ function SignInForm() {
         router.refresh();
       } else {
         // Show error message
-        alert(result.error || "Invalid email or password.");
+        setError(result.error || "Invalid email or password.");
       }
     } catch (error) {
       console.error("Login error:", error);
-      alert("An unexpected error occurred. Please try again.");
+      setError("An unexpected error occurred. Please try again.");
     } finally {
       setIsPending(false);
     }
@@ -112,6 +115,7 @@ function SignInForm() {
     setEmail(userEmail);
     setPassword("123456");
     setIsPending(true);
+    setError("");
 
     const formData = new FormData();
     formData.append("email", userEmail);
@@ -126,11 +130,11 @@ function SignInForm() {
         router.push(redirectUrl);
         router.refresh();
       } else {
-        alert(result.error || "Invalid email or password.");
+        setError(result.error || "Invalid email or password.");
       }
     } catch (error) {
       console.error("Quick login error:", error);
-      alert("An unexpected error occurred. Please try again.");
+      setError("An unexpected error occurred. Please try again.");
     } finally {
       setIsPending(false);
     }
@@ -164,6 +168,11 @@ function SignInForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
+          {error && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>

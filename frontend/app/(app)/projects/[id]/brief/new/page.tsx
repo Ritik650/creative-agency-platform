@@ -6,6 +6,9 @@ import { useAuth } from "@/lib/auth";
 import Link from "next/link";
 import { getProjectByIdAction } from "@/actions/projects";
 import { createBriefAction } from "@/actions/briefs";
+import type { BriefDraftResult } from "@/actions/ai";
+import { BriefAssistant } from "@/components/ai/brief-assistant";
+import { labelList } from "@/components/ai/brief-labels";
 
 import {
   Breadcrumb,
@@ -34,6 +37,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 // ─── Local Types ──────────────────────────────────────────────
 
@@ -72,6 +76,8 @@ export default function NewBriefPage() {
   const [budgetNotes, setBudgetNotes] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [aiApplied, setAiApplied] = useState<BriefDraftResult | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -136,6 +142,22 @@ export default function NewBriefPage() {
     );
   }
 
+  function applyDraft(result: BriefDraftResult) {
+    const d = result.draft;
+    setContent(d.content);
+    setObjectives(d.objectives);
+    setTargetAudience(d.target_audience);
+    setDeliverables(d.deliverables.join("\n"));
+    setBrandGuidelines(d.brand_guidelines);
+    setMessaging(d.messaging);
+    setChannels(d.channels.join("\n"));
+    setSpecialInstructions(d.special_instructions);
+    setTimeline(d.timeline);
+    setBudgetNotes(d.budget_notes);
+    setAiApplied(result);
+    setErrors({});
+  }
+
   function validate(): Record<string, string> {
     const errs: Record<string, string> = {};
     if (!content.trim()) errs.content = "Brief content is required.";
@@ -164,13 +186,15 @@ export default function NewBriefPage() {
       specialInstructions: specialInstructions.trim(),
       timeline: timeline.trim(),
       budgetNotes: budgetNotes.trim(),
-      changeNote: "Initial brief created",
+      changeNote: aiApplied ? "Initial brief created (drafted with AI assistant, reviewed)" : "Initial brief created",
     });
 
     setIsSubmitting(false);
 
     if (result.success && result.brief) {
       router.push(`/projects/${projectId}/brief/${result.brief.id}`);
+    } else {
+      setSubmitError(result.error ?? "Failed to create brief");
     }
   }
 
@@ -196,6 +220,8 @@ export default function NewBriefPage() {
         </BreadcrumbList>
       </Breadcrumb>
 
+      <BriefAssistant projectId={projectId} onApply={applyDraft} />
+
       <form onSubmit={handleSubmit}>
         <Card className="max-w-3xl">
           <CardHeader>
@@ -206,6 +232,22 @@ export default function NewBriefPage() {
           </CardHeader>
 
           <CardContent>
+            {aiApplied && (
+              <Alert className="mb-6" data-testid="ai-applied-notice">
+                <AlertTitle>Filled from the AI draft</AlertTitle>
+                <AlertDescription>
+                  Edit anything that is wrong before you create the brief.
+                  {aiApplied.unverified_fields.length > 0 &&
+                    ` Check especially: ${labelList(aiApplied.unverified_fields)}.`}
+                </AlertDescription>
+              </Alert>
+            )}
+            {submitError && (
+              <Alert variant="destructive" className="mb-6">
+                <AlertTitle>Could not create the brief</AlertTitle>
+                <AlertDescription>{submitError}</AlertDescription>
+              </Alert>
+            )}
             <FieldSet>
               <FieldGroup>
                 {/* Content */}

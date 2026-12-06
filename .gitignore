@@ -105,3 +105,7 @@ nul
 frontend/nul
 
 backend/test_reports
+# Frontend test output
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
