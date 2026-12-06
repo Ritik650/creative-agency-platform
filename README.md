@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/Ritik650/creative-agency-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Ritik650/creative-agency-platform/actions/workflows/ci.yml)
 
+![Demo: quick login, the AI brief assistant drafting a brief from a client email, background-job alerts, budget approvals and the API docs](docs/demo.gif)
+
+<sub>45-second walkthrough recorded on the live deployment. [MP4 version](docs/demo.mp4).</sub>
+
 A full-stack project management platform for creative marketing agencies: projects, milestones, tasks, budgets with dual approval, timesheets, versioned briefs and deliverables, notifications, and role-based access for five roles.
 
 It started as a team project in the IIT Madras BS Software Engineering course (Jan 2026 term). After the course I added database migrations, password hashing and other security fixes, an AI brief assistant, background jobs, Docker, more tests, CI/CD and a live deployment.
