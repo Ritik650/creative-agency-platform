@@ -1,0 +1,107 @@
+# =========================================
+# Frontend (Next.js)
+# =========================================
+
+# Frontend dependencies
+frontend/node_modules/
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# Frontend environment variables
+frontend/.env
+frontend/.env.*
+
+# Frontend logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# Frontend cache
+frontend/.cache/
+frontend/.temp/
+
+# =========================================
+# Backend (Python/FastAPI/uv)
+# =========================================
+
+# Python virtual environment
+backend/.venv/
+.venv/
+venv/
+env/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Python distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Backend environment variables
+backend/.env
+backend/.env.*
+!.env.example
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ruff
+.ruff_cache/
+
+# uv lock file (keep for reproducibility - uncomment if you want to ignore)
+# uv.lock
+
+# =========================================
+# OS files
+# =========================================
+
+.DS_Store
+Thumbs.db
+
+# =========================================
+# Editor / IDE
+# =========================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# =========================================
+# Misc
+# =========================================
+
+.claude
+nul
+frontend/nul
+
+backend/test_reports

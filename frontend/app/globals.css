@@ -1,0 +1,281 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist_Mono:wght@100..900&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: rgb(253, 253, 253);
+  --foreground: rgb(0, 0, 0);
+  --card: rgb(253, 253, 253);
+  --card-foreground: rgb(0, 0, 0);
+  --popover: rgb(252, 252, 252);
+  --popover-foreground: rgb(0, 0, 0);
+  --primary: rgb(81, 153, 240);
+  --primary-foreground: rgb(0, 0, 0);
+  --secondary: rgb(252, 252, 253);
+  --secondary-foreground: rgb(8, 8, 8);
+  --muted: rgb(245, 245, 245);
+  --muted-foreground: rgb(82, 82, 82);
+  --accent: rgb(249, 252, 255);
+  --accent-foreground: rgb(13, 79, 159);
+  --destructive: rgb(245, 183, 74);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: rgb(246, 244, 248);
+  --input: rgb(235, 235, 235);
+  --ring: rgb(81, 153, 240);
+  --chart-1: rgb(81, 153, 240);
+  --chart-2: rgb(126, 237, 254);
+  --chart-3: rgb(239, 255, 56);
+  --chart-4: rgb(103, 46, 246);
+  --chart-5: rgb(214, 255, 136);
+  --sidebar: rgb(255, 255, 255);
+  --sidebar-foreground: rgb(0, 0, 0);
+  --sidebar-primary: rgb(0, 0, 0);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(228, 239, 254);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(235, 235, 235);
+  --sidebar-ring: rgb(0, 0, 0);
+  --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
+  --font-serif: Lora, serif;
+  --font-mono: Geist Mono, ui-monospace, monospace;
+  --radius: 0.3rem;
+  --shadow-x: 0;
+  --shadow-y: 1px;
+  --shadow-blur: 3px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0em;
+  --spacing: 0.27rem;
+
+  /* Status Colors - Light Mode */
+  --status-active: rgb(220, 252, 231);
+  --status-active-foreground: rgb(22, 101, 52);
+  --status-draft: rgb(243, 244, 246);
+  --status-draft-foreground: rgb(55, 65, 81);
+  --status-pending: rgb(254, 249, 195);
+  --status-pending-foreground: rgb(133, 77, 14);
+  --status-completed: rgb(220, 252, 231);
+  --status-completed-foreground: rgb(22, 101, 52);
+  --status-hold: rgb(254, 215, 170);
+  --status-hold-foreground: rgb(124, 45, 18);
+  --status-cancelled: rgb(254, 202, 202);
+  --status-cancelled-foreground: rgb(153, 27, 27);
+  --status-todo: rgb(243, 244, 246);
+  --status-todo-foreground: rgb(55, 65, 81);
+  --status-in-progress: rgb(254, 249, 195);
+  --status-in-progress-foreground: rgb(133, 77, 14);
+  --status-review: rgb(224, 231, 255);
+  --status-review-foreground: rgb(67, 56, 202);
+  --status-client-review: rgb(254, 215, 170);
+  --status-client-review-foreground: rgb(124, 45, 18);
+  --status-blocked: rgb(254, 202, 202);
+  --status-blocked-foreground: rgb(153, 27, 27);
+  --status-backlog: rgb(229, 231, 235);
+  --status-backlog-foreground: rgb(75, 85, 99);
+
+  /* Priority Colors - Light Mode */
+  --priority-low: rgb(34, 197, 94);
+  --priority-medium: rgb(234, 179, 8);
+  --priority-high: rgb(249, 115, 22);
+  --priority-critical: rgb(239, 68, 68);
+
+  scrollbar-gutter: stable;
+
+}
+
+.dark {
+  --background: rgb(0, 0, 0);
+  --foreground: rgb(240, 240, 240);
+  --card: rgb(10, 10, 10);
+  --card-foreground: rgb(240, 240, 240);
+  --popover: rgb(26, 26, 27);
+  --popover-foreground: rgb(240, 240, 240);
+  --primary: rgb(81, 153, 240);
+  --primary-foreground: rgb(0, 0, 0);
+  --secondary: rgb(33, 66, 106);
+  --secondary-foreground: rgb(240, 240, 240);
+  --muted: rgb(39, 37, 39);
+  --muted-foreground: rgb(150, 150, 150);
+  --accent: rgb(9, 29, 55);
+  --accent-foreground: rgb(254, 254, 254);
+  --destructive: rgb(255, 210, 120);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: rgb(26, 25, 26);
+  --input: rgb(59, 59, 59);
+  --ring: rgb(81, 153, 240);
+  --chart-1: rgb(81, 153, 240);
+  --chart-2: rgb(158, 252, 255);
+  --chart-3: rgb(255, 231, 183);
+  --chart-4: rgb(142, 95, 255);
+  --chart-5: rgb(214, 255, 136);
+  --sidebar: rgb(10, 10, 10);
+  --sidebar-foreground: rgb(240, 240, 240);
+  --sidebar-primary: rgb(81, 153, 240);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(0, 24, 51);
+  --sidebar-accent-foreground: rgb(81, 153, 240);
+  --sidebar-border: rgb(57, 53, 62);
+  --sidebar-ring: rgb(81, 153, 240);
+  --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
+  --font-serif: Lora, serif;
+  --font-mono: Geist Mono, ui-monospace, monospace;
+  --radius: 0.3rem;
+  --shadow-x: 0;
+  --shadow-y: 1px;
+  --shadow-blur: 3px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+
+  /* Status Colors - Dark Mode */
+  --status-active: rgb(22, 101, 52);
+  --status-active-foreground: rgb(220, 252, 231);
+  --status-draft: rgb(55, 65, 81);
+  --status-draft-foreground: rgb(243, 244, 246);
+  --status-pending: rgb(133, 77, 14);
+  --status-pending-foreground: rgb(254, 249, 195);
+  --status-completed: rgb(22, 101, 52);
+  --status-completed-foreground: rgb(220, 252, 231);
+  --status-hold: rgb(124, 45, 18);
+  --status-hold-foreground: rgb(254, 215, 170);
+  --status-cancelled: rgb(153, 27, 27);
+  --status-cancelled-foreground: rgb(254, 202, 202);
+  --status-todo: rgb(55, 65, 81);
+  --status-todo-foreground: rgb(243, 244, 246);
+  --status-in-progress: rgb(133, 77, 14);
+  --status-in-progress-foreground: rgb(254, 249, 195);
+  --status-review: rgb(67, 56, 202);
+  --status-review-foreground: rgb(224, 231, 255);
+  --status-client-review: rgb(124, 45, 18);
+  --status-client-review-foreground: rgb(254, 215, 170);
+  --status-blocked: rgb(153, 27, 27);
+  --status-blocked-foreground: rgb(254, 202, 202);
+  --status-backlog: rgb(75, 85, 99);
+  --status-backlog-foreground: rgb(229, 231, 235);
+
+  /* Priority Colors - Dark Mode */
+  --priority-low: rgb(34, 197, 94);
+  --priority-medium: rgb(234, 179, 8);
+  --priority-high: rgb(249, 115, 22);
+  --priority-critical: rgb(239, 68, 68);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Status Colors */
+  --color-status-active: var(--status-active);
+  --color-status-active-foreground: var(--status-active-foreground);
+  --color-status-draft: var(--status-draft);
+  --color-status-draft-foreground: var(--status-draft-foreground);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-foreground: var(--status-pending-foreground);
+  --color-status-completed: var(--status-completed);
+  --color-status-completed-foreground: var(--status-completed-foreground);
+  --color-status-hold: var(--status-hold);
+  --color-status-hold-foreground: var(--status-hold-foreground);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-foreground: var(--status-cancelled-foreground);
+  --color-status-todo: var(--status-todo);
+  --color-status-todo-foreground: var(--status-todo-foreground);
+  --color-status-in-progress: var(--status-in-progress);
+  --color-status-in-progress-foreground: var(--status-in-progress-foreground);
+  --color-status-review: var(--status-review);
+  --color-status-review-foreground: var(--status-review-foreground);
+  --color-status-client-review: var(--status-client-review);
+  --color-status-client-review-foreground: var(--status-client-review-foreground);
+  --color-status-blocked: var(--status-blocked);
+  --color-status-blocked-foreground: var(--status-blocked-foreground);
+  --color-status-backlog: var(--status-backlog);
+  --color-status-backlog-foreground: var(--status-backlog-foreground);
+
+  /* Priority Colors */
+  --color-priority-low: var(--priority-low);
+  --color-priority-medium: var(--priority-medium);
+  --color-priority-high: var(--priority-high);
+  --color-priority-critical: var(--priority-critical);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+html body[data-scroll-locked] {
+  margin-right: 0px !important; 
+  margin-left: 0px !important; 
+  overflow: visible !important;
+}

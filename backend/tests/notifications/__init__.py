@@ -1,0 +1,3 @@
+"""
+Notifications tests package.
+"""

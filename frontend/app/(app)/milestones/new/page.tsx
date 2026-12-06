@@ -1,0 +1,293 @@
+"use client";
+
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { canCreateMilestone } from "@/lib/permissions";
+import { createMilestoneAction, type MilestoneStatus } from "@/actions/milestones";
+import { listUserProjectsAction, type Project } from "@/actions/projects";
+import Link from "next/link";
+
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Field, FieldGroup, FieldSet, FieldLabel, FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+const statuses: MilestoneStatus[] = ["pending", "in_progress", "completed", "overdue"];
+
+function formatLabel(str: string): string {
+  return str
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function NewMilestoneForm() {
+  const { user, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedProjectId = searchParams.get("projectId") || "";
+
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(true);
+  const [projectsError, setProjectsError] = useState<string | null>(null);
+
+  const [projectId, setProjectId] = useState(preselectedProjectId);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [status, setStatus] = useState<MilestoneStatus>("pending");
+  const [order, setOrder] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    async function fetchProjects() {
+      setIsLoadingProjects(true);
+      const result = await listUserProjectsAction();
+      if (result.success && result.projects) {
+        setProjects(result.projects);
+      } else {
+        setProjectsError(result.error || "Failed to load projects");
+      }
+      setIsLoadingProjects(false);
+    }
+    fetchProjects();
+  }, []);
+
+  if (authLoading || isLoadingProjects) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    router.push("/auth/signin");
+    return null;
+  }
+
+  if (!canCreateMilestone(user.role)) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <p className="text-muted-foreground">You do not have permission to create milestones.</p>
+      </div>
+    );
+  }
+
+  if (projectsError) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <p className="text-destructive">{projectsError}</p>
+      </div>
+    );
+  }
+
+  if (projects.length === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground mb-4">No projects available to create milestones.</p>
+          <Link href="/projects/new">
+            <Button>Create a Project First</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  function validate(): Record<string, string> {
+    const errs: Record<string, string> = {};
+    if (!projectId) errs.projectId = "Please select a project.";
+    if (!title.trim()) errs.title = "Milestone title is required.";
+    if (!dueDate) errs.dueDate = "Due date is required.";
+    if (!order || Number(order) < 1) errs.order = "Order must be a positive number.";
+    return errs;
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const errs = validate();
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
+    setIsSubmitting(true);
+
+    const result = await createMilestoneAction({
+      projectId,
+      title: title.trim(),
+      description: description.trim() || undefined,
+      dueDate,
+      status,
+      order: Number(order),
+    });
+
+    if (!result.success) {
+      setErrors({ submit: result.error || "Failed to create milestone" });
+      setIsSubmitting(false);
+      return;
+    }
+
+    router.push(`/projects/${projectId}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-6 p-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/milestones">Milestones</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>New Milestone</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <form onSubmit={handleSubmit}>
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <CardTitle className="text-xl">Create New Milestone</CardTitle>
+            <CardDescription>
+              Add a milestone to track a key phase of a project.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <FieldSet>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="project">Project</FieldLabel>
+                  <Select value={projectId} onValueChange={setProjectId}>
+                    <SelectTrigger id="project">
+                      <SelectValue placeholder="Select a project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldError errors={errors.projectId ? [{ message: errors.projectId }] : undefined} />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="title">Milestone Title</FieldLabel>
+                  <Input
+                    id="title"
+                    placeholder="e.g. Design & Prototyping"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                  <FieldError errors={errors.title ? [{ message: errors.title }] : undefined} />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="description">Description</FieldLabel>
+                  <Textarea
+                    id="description"
+                    placeholder="Describe what this milestone covers..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={4}
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="status">Status</FieldLabel>
+                  <Select value={status} onValueChange={(v) => setStatus(v as MilestoneStatus)}>
+                    <SelectTrigger id="status">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statuses.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {formatLabel(s)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <div className="flex gap-4">
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor="dueDate">Due Date</FieldLabel>
+                    <Input
+                      id="dueDate"
+                      type="date"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                    />
+                    <FieldError errors={errors.dueDate ? [{ message: errors.dueDate }] : undefined} />
+                  </Field>
+                  <Field className="w-32">
+                    <FieldLabel htmlFor="order">Order</FieldLabel>
+                    <Input
+                      id="order"
+                      type="number"
+                      min="1"
+                      placeholder="1"
+                      value={order}
+                      onChange={(e) => setOrder(e.target.value)}
+                    />
+                    <FieldError errors={errors.order ? [{ message: errors.order }] : undefined} />
+                  </Field>
+                </div>
+
+                {errors.submit && (
+                  <div className="text-sm text-destructive">
+                    {errors.submit}
+                  </div>
+                )}
+              </FieldGroup>
+            </FieldSet>
+          </CardContent>
+
+          <CardFooter className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push(projectId ? `/projects/${projectId}` : "/milestones")}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create Milestone"}
+            </Button>
+          </CardFooter>
+        </Card>
+      </form>
+    </div>
+  );
+}
+
+export default function NewMilestonePage() {
+  return (
+    <Suspense fallback={<div className="flex flex-1 items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>}>
+      <NewMilestoneForm />
+    </Suspense>
+  );
+}
